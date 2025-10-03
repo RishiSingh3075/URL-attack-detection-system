@@ -1,0 +1,280 @@
+# URL Attack Detection System Configuration
+
+# Application settings
+app:
+  name: "URL Attack Detection System"
+  version: "1.0.0"
+  debug: false
+  log_level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+# Detection engine configuration
+detection:
+  # Global sensitivity settings
+  sensitivity: "medium"  # low, medium, high
+  confidence_threshold: 0.7
+  real_time_monitoring: true
+  batch_processing: true
+  max_concurrent_analyses: 10
+  
+  # Attack type specific settings
+  attack_types:
+    sql_injection:
+      enabled: true
+      confidence_threshold: 0.8
+      patterns_file: "patterns/sqli_patterns.txt"
+      
+    xss:
+      enabled: true
+      confidence_threshold: 0.75
+      patterns_file: "patterns/xss_patterns.txt"
+      
+    directory_traversal:
+      enabled: true
+      confidence_threshold: 0.85
+      patterns_file: "patterns/directory_traversal_patterns.txt"
+      
+    command_injection:
+      enabled: true
+      confidence_threshold: 0.8
+      patterns_file: "patterns/command_injection_patterns.txt"
+      
+    ssrf:
+      enabled: true
+      confidence_threshold: 0.7
+      patterns_file: "patterns/ssrf_patterns.txt"
+      
+    lfi_rfi:
+      enabled: true
+      confidence_threshold: 0.8
+      patterns_file: "patterns/lfi_rfi_patterns.txt"
+      
+    brute_force:
+      enabled: true
+      confidence_threshold: 0.6
+      max_attempts_threshold: 10
+      time_window_minutes: 5
+      
+    http_parameter_pollution:
+      enabled: true
+      confidence_threshold: 0.7
+      
+    xml_external_entity:
+      enabled: true
+      confidence_threshold: 0.8
+      patterns_file: "patterns/xxe_patterns.txt"
+      
+    web_shell_upload:
+      enabled: true
+      confidence_threshold: 0.9
+      file_extensions: [".php", ".asp", ".aspx", ".jsp", ".py", ".pl"]
+      
+    typosquatting:
+      enabled: true
+      confidence_threshold: 0.6
+      similarity_threshold: 0.8
+      known_domains_file: "data/known_domains.txt"
+
+# Data sources configuration
+data_sources:
+  # File paths
+  pcap_directory: "data/raw/"
+  log_directory: "data/raw/logs/"
+  processed_directory: "data/processed/"
+  simulated_directory: "data/simulated/"
+  
+  # Database settings
+  database:
+    type: "sqlite"  # sqlite, mysql, postgresql
+    path: "data/detection_results.db"
+    # For other DB types:
+    # host: "localhost"
+    # port: 5432
+    # username: "user"
+    # password: "password"
+    # database_name: "url_attacks"
+  
+  # Network monitoring
+  network:
+    interfaces: ["eth0", "wlan0"]  # Network interfaces to monitor
+    capture_filter: "tcp port 80 or tcp port 443"
+    buffer_size: 1024
+    promiscuous_mode: false
+
+# Dataset generation settings
+dataset_generation:
+  # Tool configurations
+  sqlmap:
+    enabled: true
+    path: "/usr/local/bin/sqlmap"
+    default_params: ["--batch", "--random-agent"]
+    
+  burp_suite:
+    enabled: false
+    jar_path: "/opt/burpsuite/burpsuite_community.jar"
+    project_file: "data/burp_project.burp"
+    
+  xsstrike:
+    enabled: true
+    path: "/usr/local/bin/xsstrike"
+    
+  commix:
+    enabled: true
+    path: "/usr/local/bin/commix"
+  
+  # Generation parameters
+  default_target_count: 100
+  max_payload_variations: 50
+  output_formats: ["csv", "json"]
+  include_metadata: true
+
+# Export settings
+export:
+  formats: ["csv", "json", "xml"]
+  compression: true
+  compression_format: "gzip"  # gzip, zip, bz2
+  include_raw_data: false
+  max_file_size_mb: 100
+  
+  # CSV specific settings
+  csv:
+    delimiter: ","
+    quote_char: "\""
+    include_headers: true
+    
+  # JSON specific settings
+  json:
+    indent: 2
+    ensure_ascii: false
+
+# GUI/Web interface settings
+gui:
+  host: "0.0.0.0"
+  port: 5000
+  debug: false
+  secret_key: "your-secret-key-change-this"
+  
+  # Authentication
+  authentication:
+    enabled: true
+    default_user: "admin"
+    default_password: "admin"  # Change this!
+    session_timeout_minutes: 60
+  
+  # Dashboard settings
+  dashboard:
+    refresh_interval_seconds: 30
+    max_displayed_records: 1000
+    default_time_range_hours: 24
+    
+  # Visualization settings
+  charts:
+    max_data_points: 500
+    default_chart_type: "line"
+    color_scheme: "default"
+
+# Alerting and notifications
+alerting:
+  enabled: true
+  
+  # Alert triggers
+  triggers:
+    high_severity_attack: true
+    multiple_attacks_same_ip: true
+    successful_attack: true
+    unusual_traffic_patterns: true
+  
+  # Notification channels
+  channels:
+    email:
+      enabled: false
+      smtp_server: "smtp.gmail.com"
+      smtp_port: 587
+      username: "alerts@example.com"
+      password: "your-email-password"
+      recipients: ["admin@example.com"]
+      
+    webhook:
+      enabled: false
+      url: "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+      
+    syslog:
+      enabled: true
+      server: "localhost"
+      port: 514
+      facility: "local0"
+
+# Performance and optimization
+performance:
+  # Memory management
+  max_memory_usage_mb: 2048
+  garbage_collection_interval: 300
+  
+  # Processing optimization
+  use_multiprocessing: true
+  max_worker_processes: 4
+  batch_size: 1000
+  
+  # Caching
+  enable_caching: true
+  cache_size_mb: 512
+  cache_ttl_seconds: 3600
+
+# Logging configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # File logging
+  file_logging:
+    enabled: true
+    log_file: "logs/url_detector.log"
+    max_file_size_mb: 50
+    backup_count: 5
+    
+  # Console logging
+  console_logging:
+    enabled: true
+    color: true
+    
+  # Audit logging
+  audit_logging:
+    enabled: true
+    audit_file: "logs/audit.log"
+    include_raw_requests: false
+
+# Security settings
+security:
+  # API security
+  api_key_required: false
+  api_key: "your-api-key-here"
+  rate_limiting:
+    enabled: true
+    requests_per_minute: 100
+    
+  # Data protection
+  encrypt_stored_data: false
+  encryption_key: "your-encryption-key"
+  
+  # IP filtering
+  ip_whitelist: []  # Empty list allows all IPs
+  ip_blacklist: []
+
+# Advanced features
+advanced:
+  # Machine learning integration
+  ml_models:
+    enabled: false
+    model_path: "models/"
+    retrain_interval_hours: 24
+    
+  # Threat intelligence
+  threat_intel:
+    enabled: false
+    feeds: []
+    update_interval_hours: 6
+    
+  # Custom rules
+  custom_rules:
+    enabled: true
+    rules_directory: "rules/"
+    auto_reload: true
